@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-02",
+  "currency": "EUR",
+  "drinks": [
+    {
+      "id": "like-gin-tonic",
+      "name": "Like Gin Tonic",
+      "category": "Alkoholfrei",
+      "price": 3.0
+    },
+    {
+      "id": "like-munich-mule",
+      "name": "Like Munich Mule",
+      "category": "Alkoholfrei",
+      "price": 3.0
+    },
+    {
+      "id": "like-tequila-sunrise",
+      "name": "Like Tequila Sunrise",
+      "category": "Alkoholfrei",
+      "price": 3.0
+    },
+    {
+      "id": "aperol-sprizz",
+      "name": "Aperol Sprizz",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "bison-apfel",
+      "name": "Bison Apfel",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "campari-orange",
+      "name": "Campari Orange",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "cuba-libre",
+      "name": "Cuba Libre",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "gin-tonic",
+      "name": "Gin Tonic",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "limoncello-sprizz",
+      "name": "Limoncello Sprizz",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "moscow-mule",
+      "name": "Moscow Mule",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "munich-mule",
+      "name": "Munich Mule",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "solero-im-glas",
+      "name": "Solero (im Glas)",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "tequila-sunrise",
+      "name": "Tequila Sunrise",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "vodka-orange",
+      "name": "Vodka Orange",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "weissweinschorle",
+      "name": "Weißweinschorle",
+      "category": "Longdrinks & Cocktails",
+      "price": 2.0
+    },
+    {
+      "id": "whiskey-cola",
+      "name": "Whiskey Cola",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "whiskey-ginger",
+      "name": "Whiskey Ginger",
+      "category": "Longdrinks & Cocktails",
+      "price": 3.5
+    },
+    {
+      "id": "apfelstrudel-shot",
+      "name": "Apfelstrudel Shot",
+      "category": "Shots",
+      "price": 1.0
+    },
+    {
+      "id": "tequila-shot",
+      "name": "Tequila Shot",
+      "category": "Shots",
+      "price": 1.0
+    },
+    {
+      "id": "pfeffi-shot",
+      "name": "Pfeffi Shot",
+      "category": "Shots",
+      "price": 1.0
+    },
+    {
+      "id": "erdbeerlimes-shot",
+      "name": "Erdbeerlimes Shot",
+      "category": "Shots",
+      "price": 1.0
+    },
+    {
+      "id": "ouzo-shot",
+      "name": "Ouzo Shot",
+      "category": "Shots",
+      "price": 1.0
+    },
+    {
+      "id": "jaeger-shot",
+      "name": "Jäger Shot",
+      "category": "Shots",
+      "price": 1.0
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theke – Abendbericht</title>
+  <meta name="color-scheme" content="light">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="live">
+  <header class="page-header">
+    <h1>Theke – Abendbericht</h1>
+    <p class="lead">Fülle die Abschnitte von oben nach unten aus. Zähle die verkauften Getränke und trage bei Specials den Sonderpreis ein. Alles wird automatisch auf diesem Gerät gespeichert – du kannst die Seite schließen und später weitermachen.</p>
+    <div id="menu-status" class="banner" hidden></div>
+  </header>
+
+  <main>
+    <!-- 1 EVENT -->
+    <section class="card" aria-labelledby="h-event">
+      <h2 id="h-event"><span class="step">1</span> Event</h2>
+
+      <fieldset class="choice">
+        <legend>Was für ein Abend?</legend>
+        <label class="choice-btn"><input type="radio" name="kind" value="regular" data-field="kind"> <span>Regular<br><small>normaler Freitag</small></span></label>
+        <label class="choice-btn"><input type="radio" name="kind" value="special" data-field="kind"> <span>Sonderevent</span></label>
+      </fieldset>
+
+      <div id="regular-fields">
+        <label class="field">
+          <span class="label">Datum <small>(nur Freitage)</small></span>
+          <input type="date" data-field="date" min="2020-01-03" step="7">
+          <span class="field-error" data-error-for="date"></span>
+        </label>
+      </div>
+
+      <div id="special-fields" hidden>
+        <label class="field">
+          <span class="label">Name des Events</span>
+          <input type="text" data-field="name" placeholder="z. B. Erstiparty" autocomplete="off">
+          <span class="field-error" data-error-for="name"></span>
+        </label>
+        <label class="field">
+          <span class="label">Verantwortliche Person</span>
+          <input type="text" data-field="responsible" placeholder="Vorname" autocomplete="off">
+          <span class="field-error" data-error-for="responsible"></span>
+        </label>
+        <div class="two">
+          <label class="field">
+            <span class="label">Öffnung</span>
+            <input type="datetime-local" data-field="open">
+            <span class="field-error" data-error-for="open"></span>
+          </label>
+          <label class="field">
+            <span class="label">Schließung</span>
+            <input type="datetime-local" data-field="close">
+            <span class="field-error" data-error-for="close"></span>
+          </label>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="label">Gäste <small>(Schätzung, eine Zahl)</small></span>
+        <input type="number" inputmode="numeric" min="0" step="1" data-field="guests" placeholder="z. B. 80" class="short">
+        <span class="field-error" data-error-for="guests"></span>
+      </label>
+    </section>
+
+    <!-- 2 TEAM -->
+    <section class="card" aria-labelledby="h-team">
+      <h2 id="h-team"><span class="step">2</span> Team hinter der Theke</h2>
+      <div id="workers"></div>
+      <button type="button" class="btn-secondary" data-action="add-worker">+ Person hinzufügen</button>
+      <span class="field-error" data-error-for="workers"></span>
+    </section>
+
+    <!-- 3 SALES -->
+    <section class="card" aria-labelledby="h-sales">
+      <h2 id="h-sales"><span class="step">3</span> Verkaufte Getränke</h2>
+
+      <fieldset class="choice">
+        <legend>Wie zählt ihr?</legend>
+        <label class="choice-btn"><input type="radio" name="mode" value="live" data-field="mode"> <span>Live hier<br><small>tippen pro Verkauf</small></span></label>
+        <label class="choice-btn"><input type="radio" name="mode" value="paper" data-field="mode"> <span>Vom Zettel<br><small>Summen am Ende</small></span></label>
+      </fieldset>
+
+      <div id="drinks"><p class="hint">Getränkekarte wird geladen …</p></div>
+    </section>
+
+    <!-- 4 SPECIALS -->
+    <section class="card" aria-labelledby="h-specials">
+      <h2 id="h-specials"><span class="step">4</span> Specials <small class="optional">optional</small></h2>
+      <div id="specials"></div>
+      <button type="button" class="btn-secondary" data-action="add-special">+ Special hinzufügen</button>
+      <label class="field" id="specials-note-field">
+        <span class="label">Beschreibung des Specials</span>
+        <textarea rows="2" data-field="specialsNote" placeholder="z. B. Erstis bekommen einen Gratis-Shot"></textarea>
+      </label>
+    </section>
+
+    <!-- 5 NOTES -->
+    <section class="card" aria-labelledby="h-notes">
+      <h2 id="h-notes"><span class="step">5</span> Notizen <small class="optional">optional</small></h2>
+      <label class="field">
+        <span class="label">Was sollten die Bartutor*innen wissen?</span>
+        <textarea rows="3" data-field="notes" placeholder="z. B. Fass um 23 Uhr leer, 2 Gläser kaputt, Cola fast alle"></textarea>
+      </label>
+    </section>
+
+    <!-- 6 FINISH -->
+    <section class="card finish" aria-labelledby="h-finish">
+      <h2 id="h-finish"><span class="step">6</span> Abschluss</h2>
+      <dl class="summary" id="summary"></dl>
+      <div id="todo" class="todo" hidden>
+        <p><strong>Noch offen:</strong></p>
+        <ul></ul>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-primary" data-action="download">Datei herunterladen</button>
+        <button type="button" class="btn-primary" data-action="share" hidden>Datei teilen</button>
+      </div>
+      <p class="hint">Schick die Datei an die Bartutor*innen (z. B. per Messenger). Danach kannst du ein neues Event starten.</p>
+      <p class="exported" id="exported" hidden></p>
+      <button type="button" class="btn-danger" data-action="reset">Neues Event starten</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+/* Three colors only: black, white, red (errors). Gray for hints. */
+:root {
+  --black: #000;
+  --white: #fff;
+  --gray: #555;
+  --red: #c00;
+}
+
+* { box-sizing: border-box; border-radius: 0; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--black);
+  font: 20px/1.5 Arial, Helvetica, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.page-header, main { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+.page-header { padding-top: 20px; }
+h1 { font-size: 1.7rem; margin: 0 0 8px; }
+.lead { margin: 0 0 16px; }
+
+.banner { border: 2px solid var(--black); padding: 10px 12px; margin-bottom: 16px; font-weight: bold; }
+.banner.error { border-color: var(--red); color: var(--red); }
+
+.card { border: 2px solid var(--black); padding: 16px; margin: 0 0 20px; }
+h2 { font-size: 1.35rem; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+.step {
+  display: inline-grid; place-items: center;
+  width: 36px; height: 36px; flex: none;
+  background: var(--black); color: var(--white);
+}
+.optional { font-weight: normal; font-size: 1rem; color: var(--gray); }
+.optional::before { content: "("; }
+.optional::after { content: ")"; }
+.hint { color: var(--gray); margin: 0 0 14px; }
+.hint strong { color: var(--black); }
+
+/* fields */
+.field { display: block; margin: 0 0 16px; }
+.label { display: block; font-weight: bold; margin-bottom: 4px; }
+.label small { font-weight: normal; font-size: 1rem; color: var(--gray); }
+input[type="text"], input[type="date"], input[type="datetime-local"], input[type="number"], select, textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--black);
+  background: var(--white);
+  border: 2px solid var(--black);
+  padding: 10px 12px;
+  min-height: 54px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+select { background-image: linear-gradient(45deg, transparent 50%, #000 50%), linear-gradient(135deg, #000 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 15px) 50%; background-size: 7px 7px; background-repeat: no-repeat; padding-right: 40px; }
+input.short { max-width: 180px; }
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
+::placeholder { color: var(--gray); }
+.invalid { border-color: var(--red) !important; }
+.field-error { display: block; color: var(--red); font-weight: bold; margin-top: 4px; }
+.field-error:empty { display: none; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
+
+/* choice buttons: selected = black, inverted */
+.choice { border: 0; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice legend { font-weight: bold; margin-bottom: 6px; padding: 0; }
+.choice-btn {
+  position: relative; display: block;
+  border: 2px solid var(--black);
+  padding: 12px; cursor: pointer; text-align: center; font-weight: bold;
+}
+.choice-btn small { font-weight: normal; font-size: 1rem; }
+.choice-btn input { position: absolute; opacity: 0; pointer-events: none; }
+.choice-btn:has(input:checked) { background: var(--black); color: var(--white); }
+.choice-btn:has(input:focus-visible) { outline: 3px solid var(--black); outline-offset: 2px; }
+
+/* buttons */
+button { font: inherit; cursor: pointer; min-height: 54px; padding: 8px 16px; border: 2px solid var(--black); background: var(--white); color: var(--black); }
+.btn-primary { background: var(--black); color: var(--white); font-weight: bold; flex: 1; }
+.btn-secondary { font-weight: bold; width: 100%; margin-bottom: 10px; }
+.btn-danger { width: 100%; margin-top: 10px; color: var(--red); border-color: var(--red); }
+.btn-remove { min-width: 54px; padding: 0 12px; }
+
+/* workers */
+.worker-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.worker-row input { flex: 1; }
+
+/* drinks */
+.cat { font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; margin: 20px 0 4px; }
+.cat:first-child { margin-top: 0; }
+.drink { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--black); }
+.drink-label { flex: 1; min-width: 0; }
+.drink-label .name { display: block; font-weight: bold; }
+.drink-label .price { display: block; color: var(--gray); }
+
+.counter { display: flex; align-items: center; gap: 6px; flex: none; }
+.counter input { width: 76px; text-align: center; font-weight: bold; font-size: 1.3rem; padding: 8px 4px; -moz-appearance: textfield; }
+.counter input::-webkit-outer-spin-button, .counter input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.counter button { font-size: 1.6rem; font-weight: bold; padding: 0; width: 54px; }
+.counter .btn-inc { background: var(--black); color: var(--white); width: 70px; height: 60px; font-size: 2rem; }
+.counter .btn-inc:active { background: var(--gray); }
+@media (max-width: 520px) {
+  .card { padding: 12px; }
+  .counter { gap: 4px; }
+  .counter input { width: 58px; }
+  .counter button { width: 44px; }
+  .counter .btn-inc { width: 60px; }
+}
+body[data-mode="paper"] .counter button { display: none; }
+body[data-mode="paper"] .counter input { width: 110px; }
+
+/* specials */
+.special { border: 2px solid var(--black); padding: 12px; margin-bottom: 12px; }
+.special-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; }
+.special .two { align-items: end; }
+
+/* summary */
+.summary { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0 0 16px; }
+.summary dt { margin: 0; }
+.summary dd { margin: 0; font-weight: bold; text-align: right; }
+.todo { border: 2px solid var(--red); padding: 10px 14px; margin-bottom: 16px; }
+.todo p { margin: 0 0 4px; color: var(--red); }
+.todo ul { margin: 0; padding-left: 22px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.exported { font-weight: bold; margin: 0 0 10px; }
+.finish { margin-bottom: 40px; }
