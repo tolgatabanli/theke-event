@@ -214,7 +214,7 @@ function renderSpecials() {
         </label>
         <label class="field">
           <span class="label">Sonderpreis in € <small>(0 = gratis)</small></span>
-          <input type="text" inputmode="decimal" data-special="${i}" data-key="price" value="${esc(s.price)}" placeholder="z. B. 1,00" class="short">
+          <input type="text" inputmode="decimal" data-special="${i}" data-key="price" value="${esc(s.price)}" class="short">
           <span class="field-error" data-error-for="special-${i}-price"></span>
         </label>
       </div>`;
