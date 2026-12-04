@@ -165,23 +165,47 @@ function renderWorkers() {
     </div>`).join('');
 }
 
-function renderDrinks() {
+// Drinks grouped by category, in menu.json order.
+function drinkGroups() {
   const groups = new Map();
   for (const d of menu.drinks) {
     if (!groups.has(d.category)) groups.set(d.category, []);
     groups.get(d.category).push(d);
   }
-  let html = '';
+  return groups;
+}
+
+// Which groups are folded away (per device, not part of the export).
+const UI_KEY = 'theke.ui.v1';
+function closedGroups() {
+  try { return new Set(JSON.parse(localStorage.getItem(UI_KEY) || '{}').closed || []); } catch (e) { return new Set(); }
+}
+function saveClosedGroups() {
+  const closed = $$('#drinks details.cat-group:not([open])').map(el => el.dataset.cat);
+  try { localStorage.setItem(UI_KEY, JSON.stringify({ closed })); } catch (e) { /* ignore */ }
+}
+
+function renderDrinks() {
+  const groups = drinkGroups();
+  const closed = closedGroups();
+  let html = '<nav class="cat-nav" aria-label="Kategorien">';
+  let g = 0;
+  for (const cat of groups.keys()) {
+    html += `<button type="button" data-action="goto-cat" data-target="g-${g++}">${esc(cat)} <span class="cat-sold" data-cat-sold="${esc(cat)}"></span></button>`;
+  }
+  html += '</nav>';
   let i = 0;
+  g = 0;
   for (const [cat, list] of groups) {
-    html += `<h3 class="cat">${esc(cat)}</h3>`;
+    html += `<details class="cat-group" id="g-${g++}" data-cat="${esc(cat)}"${closed.has(cat) ? '' : ' open'}>
+      <summary><span class="cat-name">${esc(cat)}</span> <span class="cat-sold" data-cat-sold="${esc(cat)}"></span></summary>`;
     for (const d of list) {
       const id = `c-${i++}`;
       const n = toInt(state.counts[d.id]);
       html += `
         <div class="drink">
           <label class="drink-label" for="${id}">
-            <span class="name">${esc(d.name)}</span>
+            ${nameHtml(d.name)}
             <span class="price" data-price-for="${esc(d.id)}">${euro.format(d.price)}</span>
           </label>
           <div class="counter">
@@ -191,16 +215,38 @@ function renderDrinks() {
           </div>
         </div>`;
     }
+    html += '</details>';
   }
   $('#drinks').innerHTML = html;
+  for (const el of $$('#drinks details.cat-group')) el.addEventListener('toggle', saveClosedGroups);
+}
+
+// "Helles (Tegernseer)" -> bold "Helles" + small "Tegernseer" line; "/" may break the line.
+function nameHtml(name) {
+  const m = /^(.*?)\s*\((.+)\)$/.exec(name);
+  const wbr = s => esc(s).replace(/\//g, '/<wbr>');
+  return m
+    ? `<span class="name">${wbr(m[1])}</span><span class="sub">${wbr(m[2])}</span>`
+    : `<span class="name">${wbr(name)}</span>`;
+}
+
+// "12 verkauft" next to each group name (nav + group header).
+function updateGroupCounts() {
+  if (!menu) return;
+  const sold = new Map();
+  for (const d of menu.drinks) sold.set(d.category, (sold.get(d.category) || 0) + toInt(state.counts[d.id]));
+  for (const el of $$('[data-cat-sold]')) {
+    const n = sold.get(el.dataset.catSold) || 0;
+    el.textContent = n ? (el.closest('nav') ? String(n) : `${n} verkauft`) : '';
+  }
 }
 
 function renderSpecials() {
   const box = $('#specials');
   if (!menu) { box.innerHTML = ''; return; }
   box.innerHTML = state.specials.map((s, i) => {
-    const opts = menu.drinks.map(d =>
-      `<option value="${esc(d.id)}"${d.id === s.drink_id ? ' selected' : ''}>${esc(d.name)} (normal ${euro.format(d.price)})</option>`).join('');
+    const opts = [...drinkGroups()].map(([cat, list]) => `<optgroup label="${esc(cat)}">` + list.map(d =>
+      `<option value="${esc(d.id)}"${d.id === s.drink_id ? ' selected' : ''}>${esc(d.name)} (normal ${euro.format(d.price)})</option>`).join('') + '</optgroup>').join('');
     return `
       <div class="special">
         <div class="special-head">
@@ -295,6 +341,7 @@ function update() {
     ${t.specialN ? `<dt>davon Specials</dt><dd>${t.specialN}</dd>` : ''}
     <dt>Erwarteter Umsatz</dt><dd>${euro.format(t.revenue)}</dd>`;
   updatePrices();
+  updateGroupCounts();
 
   const todo = $('#todo');
   todo.hidden = errs.length === 0 || !menu;
@@ -465,6 +512,12 @@ function onClick(e) {
       for (const k of [...touched]) if (k.startsWith('special-')) touched.delete(k);
       renderSpecials();
       break;
+    case 'goto-cat': {
+      const group = document.getElementById(btn.dataset.target);
+      group.open = true;
+      group.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     case 'download': download(); return;
     case 'share': share(); return;
     case 'reset': {

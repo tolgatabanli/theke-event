@@ -90,11 +90,26 @@ button { font: inherit; cursor: pointer; min-height: 54px; padding: 8px 16px; bo
 .worker-row input { flex: 1; }
 
 /* drinks */
-.cat { font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; margin: 20px 0 4px; }
-.cat:first-child { margin-top: 0; }
+/* category bar: stays on top while scrolling through the drinks */
+.cat-nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0;
+  margin: 0 0 8px; background: var(--white); border-bottom: 2px solid var(--black); }
+.cat-nav button { flex: none; min-height: 44px; padding: 4px 12px; font-size: .9rem; font-weight: bold; white-space: nowrap; }
+.cat-nav .cat-sold:not(:empty) { background: var(--black); color: var(--white); padding: 0 6px; margin-left: 4px; }
+
+/* one foldable block per category */
+.cat-group { margin: 0 0 12px; scroll-margin-top: 70px; }
+.cat-group > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+  list-style: none; padding: 12px; background: var(--black); color: var(--white); font-weight: bold;
+  text-transform: uppercase; letter-spacing: .05em; }
+.cat-group > summary::-webkit-details-marker { display: none; }
+.cat-group > summary::after { content: "−"; font-size: 1.4rem; line-height: 1; }
+.cat-group:not([open]) > summary::after { content: "+"; }
+.cat-group > summary .cat-sold { margin-left: auto; font-weight: normal; text-transform: none; letter-spacing: 0; }
+.cat-group .drink:first-of-type { border-top: 0; }
 .drink { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--black); }
 .drink-label { flex: 1; min-width: 0; }
-.drink-label .name { display: block; font-weight: bold; }
+.drink-label .name { display: block; font-weight: bold; hyphens: auto; overflow-wrap: break-word; }
+.drink-label .sub { display: block; font-size: .8em; }
 .drink-label .price { display: block; color: var(--gray); }
 
 .counter { display: flex; align-items: center; gap: 6px; flex: none; }
@@ -106,9 +121,11 @@ button { font: inherit; cursor: pointer; min-height: 54px; padding: 8px 16px; bo
 @media (max-width: 520px) {
   .card { padding: 12px; }
   .counter { gap: 4px; }
-  .counter input { width: 58px; }
-  .counter button { width: 44px; }
-  .counter .btn-inc { width: 60px; }
+  .counter input { width: 52px; }
+  .drink-label .name { font-size: .9em; }
+  .drink { gap: 6px; }
+  .counter button { width: 40px; }
+  .counter .btn-inc { width: 56px; }
 }
 body[data-mode="paper"] .counter button { display: none; }
 body[data-mode="paper"] .counter input { width: 110px; }
