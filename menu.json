@@ -6,19 +6,25 @@
     {
       "id": "like-gin-tonic",
       "name": "Like Gin Tonic",
-      "category": "Alkoholfrei",
+      "category": "Alkoholfreie Longdrinks",
       "price": 3.5
     },
     {
       "id": "like-munich-mule",
       "name": "Like Munich Mule",
-      "category": "Alkoholfrei",
+      "category": "Alkoholfreie Longdrinks",
       "price": 3.5
     },
     {
       "id": "like-tequila-sunrise",
       "name": "Like Tequila Sunrise",
-      "category": "Alkoholfrei",
+      "category": "Alkoholfreie Longdrinks",
+      "price": 3.5
+    },
+    {
+      "id": "like-aperol-spritz",
+      "name": "Like Aperol Spritz",
+      "category": "Alkoholfreie Longdrinks",
       "price": 3.5
     },
     {
@@ -44,12 +50,6 @@
       "name": "Alkoholfreies Bier",
       "category": "Bier",
       "price": 2.0
-    },
-    {
-      "id": "aperol-sprizz",
-      "name": "Aperol Spritz",
-      "category": "Longdrinks & Cocktails",
-      "price": 4.0
     },
     {
       "id": "bison-apfel",
@@ -112,12 +112,6 @@
       "price": 4.0
     },
     {
-      "id": "weissweinschorle",
-      "name": "Weißweinschorle",
-      "category": "Longdrinks & Cocktails",
-      "price": 2.5
-    },
-    {
       "id": "whiskey-cola",
       "name": "Whiskey Cola",
       "category": "Longdrinks & Cocktails",
@@ -142,6 +136,12 @@
       "price": 1.0
     },
     {
+      "id": "ficken-shot",
+      "name": "Ficken Shot",
+      "category": "Shots",
+      "price": 1.0
+    },
+    {
       "id": "pfeffi-shot",
       "name": "Pfeffi Shot",
       "category": "Shots",
@@ -150,6 +150,18 @@
     {
       "id": "erdbeerlimes-shot",
       "name": "Erdbeerlimes Shot",
+      "category": "Shots",
+      "price": 1.0
+    },
+    {
+      "id": "fireball-shot",
+      "name": "Fireball Shot",
+      "category": "Shots",
+      "price": 1.0
+    },
+    {
+      "id": "baileys-shot",
+      "name": "Baileys Shot",
       "category": "Shots",
       "price": 1.0
     },
@@ -164,6 +176,66 @@
       "name": "Jäger Shot",
       "category": "Shots",
       "price": 1.0
+    },
+    {
+      "id": "spezi",
+      "name": "Spezi (Paulaner)",
+      "category": "Softdrinks",
+      "price": 2.0
+    },
+    {
+      "id": "schorle",
+      "name": "Schorle (Apfel/Rhabarber/Johannisbeer)",
+      "category": "Softdrinks",
+      "price": 2.0
+    },
+    {
+      "id": "afri-cola",
+      "name": "Afri Cola",
+      "category": "Softdrinks",
+      "price": 1.5
+    },
+    {
+      "id": "cola-zero",
+      "name": "Coca-Cola Zero",
+      "category": "Softdrinks",
+      "price": 1.5
+    },
+    {
+      "id": "orangina",
+      "name": "Orangina",
+      "category": "Softdrinks",
+      "price": 1.5
+    },
+    {
+      "id": "almdudler",
+      "name": "Almdudler",
+      "category": "Softdrinks",
+      "price": 1.5
+    },
+    {
+      "id": "sprudelwasser",
+      "name": "Sprudelwasser",
+      "category": "Softdrinks",
+      "price": 1.0
+    },
+    {
+      "id": "aperol-sprizz",
+      "name": "Aperol Spritz",
+      "category": "Wein",
+      "price": 4.0
+    },
+    {
+      "id": "weisswein",
+      "name": "Weißwein (trocken/lieblich)",
+      "category": "Wein",
+      "price": 2.5
+    },
+    {
+      "id": "weissweinschorle",
+      "name": "Weißweinschorle",
+      "category": "Wein",
+      "price": 2.5
     }
   ]
 }
