@@ -22,6 +22,30 @@
       "price": 3.5
     },
     {
+      "id": "helles",
+      "name": "Helles (Tegernseer)",
+      "category": "Bier",
+      "price": 2.0
+    },
+    {
+      "id": "weissbier",
+      "name": "Weißbier (Hopf)",
+      "category": "Bier",
+      "price": 2.0
+    },
+    {
+      "id": "radler",
+      "name": "Radler (Flötzinger)",
+      "category": "Bier",
+      "price": 2.0
+    },
+    {
+      "id": "alkoholfreies",
+      "name": "Alkoholfreies Bier",
+      "category": "Bier",
+      "price": 2.0
+    },
+    {
       "id": "aperol-sprizz",
       "name": "Aperol Spritz",
       "category": "Longdrinks & Cocktails",
