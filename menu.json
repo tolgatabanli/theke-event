@@ -88,6 +88,12 @@
       "price": 1.0
     },
     {
+      "id": "redbull",
+      "name": "Redbull",
+      "category": "Softdrinks",
+      "price": 2.0
+    },
+    {
       "id": "jaeger-bull",
       "name": "Jäger-Bull",
       "category": "Longdrinks & Cocktails",
@@ -296,12 +302,6 @@
       "name": "Apfelstrudel",
       "category": "Shots",
       "price": 1.0
-    },
-    {
-      "id": "redbull",
-      "name": "Redbull",
-      "category": "Alkoholfrei",
-      "price": 2.0
     }
   ]
 }
