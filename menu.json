@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-18",
   "currency": "EUR",
   "drinks": [
     {
@@ -300,6 +300,12 @@
     {
       "id": "apfelstrudel-shot",
       "name": "Apfelstrudel",
+      "category": "Shots",
+      "price": 1.0
+    },
+    {
+      "id": "feuerzange-shot",
+      "name": "Feuerzange",
       "category": "Shots",
       "price": 1.0
     }
