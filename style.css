@@ -42,7 +42,7 @@ h2 { font-size: 1.35rem; margin: 0 0 14px; display: flex; align-items: center; g
 .field { display: block; margin: 0 0 16px; }
 .label { display: block; font-weight: bold; margin-bottom: 4px; }
 .label small { font-weight: normal; font-size: 1rem; color: var(--gray); }
-input[type="text"], input[type="date"], input[type="datetime-local"], input[type="number"], select, textarea {
+input[type="text"], input[type="search"], input[type="date"], input[type="datetime-local"], input[type="number"], select, textarea {
   width: 100%;
   font: inherit;
   color: var(--black);
@@ -91,13 +91,15 @@ button { font: inherit; cursor: pointer; min-height: 54px; padding: 8px 16px; bo
 
 /* drinks */
 /* category bar: stays on top while scrolling through the drinks */
-.cat-nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0;
-  margin: 0 0 8px; background: var(--white); border-bottom: 2px solid var(--black); }
+.drink-tools { position: sticky; top: 0; z-index: 5; margin: 0 0 8px; padding-top: 8px;
+  background: var(--white); border-bottom: 2px solid var(--black); }
+.drink-search { width: 100%; }
+.cat-nav { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; }
 .cat-nav button { flex: none; min-height: 44px; padding: 4px 12px; font-size: .9rem; font-weight: bold; white-space: nowrap; }
 .cat-nav .cat-sold:not(:empty) { background: var(--black); color: var(--white); padding: 0 6px; margin-left: 4px; }
 
 /* one foldable block per category */
-.cat-group { margin: 0 0 12px; scroll-margin-top: 70px; }
+.cat-group { margin: 0 0 12px; scroll-margin-top: 140px; }
 .cat-group > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
   list-style: none; padding: 12px; background: var(--black); color: var(--white); font-weight: bold;
   text-transform: uppercase; letter-spacing: .05em; }

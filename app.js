@@ -181,6 +181,7 @@ function closedGroups() {
   try { return new Set(JSON.parse(localStorage.getItem(UI_KEY) || '{}').closed || []); } catch (e) { return new Set(); }
 }
 function saveClosedGroups() {
+  if (searchQuery) return; // groups are opened by the search, not by the user
   const closed = $$('#drinks details.cat-group:not([open])').map(el => el.dataset.cat);
   try { localStorage.setItem(UI_KEY, JSON.stringify({ closed })); } catch (e) { /* ignore */ }
 }
@@ -188,12 +189,15 @@ function saveClosedGroups() {
 function renderDrinks() {
   const groups = drinkGroups();
   const closed = closedGroups();
-  let html = '<nav class="cat-nav" aria-label="Kategorien">';
+  let html = `<div class="drink-tools">
+    <input type="search" class="drink-search" data-search placeholder="Getränk suchen …" aria-label="Getränk suchen"
+      autocomplete="off" enterkeyhint="done" value="${esc(searchQuery)}">
+    <nav class="cat-nav" aria-label="Kategorien">`;
   let g = 0;
   for (const cat of groups.keys()) {
     html += `<button type="button" data-action="goto-cat" data-target="g-${g++}">${esc(cat)} <span class="cat-sold" data-cat-sold="${esc(cat)}"></span></button>`;
   }
-  html += '</nav>';
+  html += '</nav></div><p class="hint" id="no-match" hidden>Kein Getränk gefunden.</p>';
   let i = 0;
   g = 0;
   for (const [cat, list] of groups) {
@@ -203,7 +207,7 @@ function renderDrinks() {
       const id = `c-${i++}`;
       const n = toInt(state.counts[d.id]);
       html += `
-        <div class="drink">
+        <div class="drink" data-search-text="${esc(fold(d.name + ' ' + d.category))}">
           <label class="drink-label" for="${id}">
             ${nameHtml(d.name)}
             <span class="price" data-price-for="${esc(d.id)}">${euro.format(d.price)}</span>
@@ -219,6 +223,34 @@ function renderDrinks() {
   }
   $('#drinks').innerHTML = html;
   for (const el of $$('#drinks details.cat-group')) el.addEventListener('toggle', saveClosedGroups);
+  if (searchQuery) applySearch();
+}
+
+// Search: lower case, without accents/umlauts ("jager" finds "Jäger").
+let searchQuery = '';
+function fold(s) {
+  return String(s).toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+// Shows only matching drinks, opens their groups and hides empty ones.
+// Clearing the field restores the folded/unfolded groups as they were before.
+function applySearch() {
+  const words = fold(searchQuery).split(/\s+/).filter(Boolean);
+  const closed = closedGroups();
+  let any = false;
+  for (const group of $$('#drinks details.cat-group')) {
+    let hits = 0;
+    for (const row of group.querySelectorAll('.drink')) {
+      const hit = words.every(w => row.dataset.searchText.includes(w));
+      row.hidden = !hit;
+      if (hit) hits++;
+    }
+    group.hidden = hits === 0;
+    group.open = words.length ? true : !closed.has(group.dataset.cat);
+    if (hits) any = true;
+  }
+  $('#no-match').hidden = any;
+  for (const b of $$('#drinks .cat-nav button')) b.hidden = document.getElementById(b.dataset.target).hidden;
 }
 
 // "Helles (Tegernseer)" -> bold "Helles" + small "Tegernseer" line; "/" may break the line.
@@ -468,6 +500,11 @@ function disarmReset(btn) {
 
 function onInput(e) {
   const t = e.target;
+  if (t.dataset.search !== undefined) { // only filters the list, not part of the export
+    searchQuery = t.value;
+    applySearch();
+    return;
+  }
   if (t.dataset.field) {
     if (t.type === 'radio' && !t.checked) return;
     state[t.dataset.field] = t.value;
