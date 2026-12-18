@@ -1,5 +1,7 @@
 # Theke – Abendbericht
 
+**Live page:** https://tolgatabanli.github.io/theke-event/
+
 Public page where the people behind the Theke record an evening (event, team, drinks sold,
 specials, notes) and download a JSON file for the bar managers.
 
@@ -21,7 +23,7 @@ python3 -m http.server 8765
 
 Then open http://localhost:8765 (opening `index.html` directly from disk can't load `menu.json`).
 
-## Publish on GitHub Pages
+## Publishing
 
-1. Push this folder as its own public repository.
-2. Repository → Settings → Pages → Source: *Deploy from a branch*, branch `main`, folder `/ (root)`.
+GitHub Pages serves this repository from `main` / root. Every push goes live after about a minute
+at https://tolgatabanli.github.io/theke-event/. Workers who already have the page open need to reload it once.
