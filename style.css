@@ -90,29 +90,32 @@ button { font: inherit; cursor: pointer; min-height: 54px; padding: 8px 16px; bo
 .worker-row input { flex: 1; }
 
 /* drinks */
-/* category bar: stays on top while scrolling through the drinks */
-.drink-tools { position: sticky; top: 0; z-index: 5; margin: 0 0 8px; padding-top: 8px;
+/* search + "back to cards": stays on top while scrolling through the drinks */
+#drinks { scroll-margin-top: 8px; }
+.drink-tools { position: sticky; top: 0; z-index: 5; margin: 0 0 8px; padding: 8px 0;
   background: var(--white); border-bottom: 2px solid var(--black); }
 .drink-search { width: 100%; }
-.cat-nav { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; }
-.cat-nav button { flex: none; min-height: 44px; padding: 4px 12px; font-size: .9rem; font-weight: bold; white-space: nowrap; }
-.cat-nav .cat-sold:not(:empty) { background: var(--black); color: var(--white); padding: 0 6px; margin-left: 4px; }
+.cat-head { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.cat-head strong { text-transform: uppercase; letter-spacing: .05em; }
+.btn-back { font-weight: bold; flex: none; }
 
-/* one foldable block per category */
-.cat-group { margin: 0 0 12px; scroll-margin-top: 140px; }
-.cat-group > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
-  list-style: none; padding: 12px; background: var(--black); color: var(--white); font-weight: bold;
-  text-transform: uppercase; letter-spacing: .05em; }
-.cat-group > summary::-webkit-details-marker { display: none; }
-.cat-group > summary::after { content: "−"; font-size: 1.4rem; line-height: 1; }
-.cat-group:not([open]) > summary::after { content: "+"; }
-.cat-group > summary .cat-sold { margin-left: auto; font-weight: normal; text-transform: none; letter-spacing: 0; }
-.cat-group .drink:first-of-type { border-top: 0; }
+/* category cards */
+.cat-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 8px; }
+@media (min-width: 600px) { .cat-cards { grid-template-columns: 1fr 1fr 1fr; } }
+.cat-card { min-height: 84px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  gap: 4px; text-align: left; font-weight: bold; padding: 10px 12px; hyphens: auto; overflow-wrap: anywhere; }
+.cat-card:active { background: var(--black); color: var(--white); }
+.cat-card .cat-sold { font-weight: normal; font-size: .85rem; }
+.cat-card .cat-sold:not(:empty) { background: var(--black); color: var(--white); padding: 0 6px; }
+
+#drink-list .drink:first-child { border-top: 0; }
 .drink { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--black); }
 .drink-label { flex: 1; min-width: 0; }
 .drink-label .name { display: block; font-weight: bold; hyphens: auto; overflow-wrap: break-word; }
 .drink-label .sub { display: block; font-size: .8em; }
 .drink-label .price { display: block; color: var(--gray); }
+.drink-extra { display: block; font-size: .85em; font-weight: bold; }
+.drink-extra:empty { display: none; }
 
 .counter { display: flex; align-items: center; gap: 6px; flex: none; }
 .counter input { width: 76px; text-align: center; font-weight: bold; font-size: 1.3rem; padding: 8px 4px; -moz-appearance: textfield; }
@@ -129,8 +132,33 @@ button { font: inherit; cursor: pointer; min-height: 54px; padding: 8px 16px; bo
   .counter button { width: 40px; }
   .counter .btn-inc { width: 56px; }
 }
-body[data-mode="paper"] .counter button { display: none; }
-body[data-mode="paper"] .counter input { width: 110px; }
+body[data-mode="paper"] .drink .counter button { display: none; }
+body[data-mode="paper"] .drink .counter input { width: 110px; }
+/* Kasse: "+" puts the drink into the open order */
+body[data-mode="orders"] .drink .counter .btn-dec,
+body[data-mode="orders"] .drink .counter input { display: none; }
+.mode-hint { display: none; }
+body[data-mode="orders"] .mode-hint[data-mode-hint="orders"] { display: block; }
+.choice.three { grid-template-columns: 1fr 1fr 1fr; }
+.choice.three .choice-btn { padding: 10px 4px; }
+.choice.three small { font-size: .8rem; }
+
+/* open order (Kasse mode), fixed at the bottom */
+.order-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--white);
+  border-top: 3px solid var(--black); padding: 10px 16px 12px; max-width: 680px; margin: 0 auto; }
+body.has-order { padding-bottom: 300px; }
+.order-lines { max-height: 30vh; overflow-y: auto; }
+.order-line { display: flex; align-items: center; gap: 10px; padding: 2px 0; }
+.order-line .order-name { flex: 1; }
+.order-line .btn-dec { min-height: 40px; width: 44px; padding: 0; font-weight: bold; font-size: 1.3rem; }
+.order-total { display: flex; justify-content: space-between; font-size: 1.3rem; margin: 6px 0; }
+.order-paid { display: flex; align-items: center; gap: 10px; }
+.order-paid span { flex: 1; font-weight: bold; font-size: .95rem; }
+.order-paid small { font-weight: normal; }
+.order-paid input { max-width: 120px; min-height: 48px; }
+.order-actions { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+.order-actions button { padding: 4px 6px; }
+.order-tools { margin-top: 12px; }
 
 /* specials */
 .special { border: 2px solid var(--black); padding: 12px; margin-bottom: 12px; }
@@ -141,6 +169,8 @@ body[data-mode="paper"] .counter input { width: 110px; }
 .summary { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0 0 16px; }
 .summary dt { margin: 0; }
 .summary dd { margin: 0; font-weight: bold; text-align: right; }
+.summary dt small { color: var(--gray); }
+.summary .kasse { border-top: 2px solid var(--black); padding-top: 6px; font-weight: bold; font-size: 1.1rem; }
 .todo { border: 2px solid var(--red); padding: 10px 14px; margin-bottom: 16px; }
 .todo p { margin: 0 0 4px; color: var(--red); }
 .todo ul { margin: 0; padding-left: 22px; }

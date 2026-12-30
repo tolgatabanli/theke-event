@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Theke – Abendbericht</title>
   <meta name="color-scheme" content="light">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body data-mode="live">
   <header class="page-header">
     <h1>Theke – Abendbericht</h1>
-    <p class="lead">Fülle die Abschnitte von oben nach unten aus. Zähle die verkauften Getränke und trage bei Specials den Sonderpreis ein. Alles wird automatisch auf diesem Gerät gespeichert – du kannst die Seite schließen und später weitermachen.</p>
+    <p class="lead">Fülle die Abschnitte von oben nach unten aus. Zähle die verkauften Getränke, trage Specials, Freigetränke und Trinkgeld ein. Alles wird automatisch auf diesem Gerät gespeichert – du kannst die Seite schließen und später weitermachen.</p>
     <div id="menu-status" class="banner" hidden></div>
   </header>
 
@@ -77,13 +77,18 @@
     <section class="card" aria-labelledby="h-sales">
       <h2 id="h-sales"><span class="step">3</span> Verkaufte Getränke</h2>
 
-      <fieldset class="choice">
+      <fieldset class="choice three">
         <legend>Wie zählt ihr?</legend>
-        <label class="choice-btn"><input type="radio" name="mode" value="live" data-field="mode"> <span>Live hier<br><small>tippen pro Verkauf</small></span></label>
-        <label class="choice-btn"><input type="radio" name="mode" value="paper" data-field="mode"> <span>Vom Zettel<br><small>Summen am Ende</small></span></label>
+        <label class="choice-btn"><input type="radio" name="mode" value="live" data-field="mode"> <span>Live<br><small>tippen pro Getränk</small></span></label>
+        <label class="choice-btn"><input type="radio" name="mode" value="orders" data-field="mode"> <span>Kasse<br><small>pro Bestellung</small></span></label>
+        <label class="choice-btn"><input type="radio" name="mode" value="paper" data-field="mode"> <span>Zettel<br><small>Summen am Ende</small></span></label>
       </fieldset>
+      <p class="hint mode-hint" data-mode-hint="orders">Getränke einer Bestellung antippen, unten erscheint die Summe. Dann „Bezahlt“ – wer mehr gibt, trägt den Betrag ein: der Rest zählt als Trinkgeld.</p>
 
       <div id="drinks"><p class="hint">Getränkekarte wird geladen …</p></div>
+      <div id="order-tools" class="order-tools" hidden>
+        <button type="button" class="btn-secondary" data-action="order-undo">Letzte Bestellung rückgängig</button>
+      </div>
     </section>
 
     <!-- 4 SPECIALS -->
@@ -97,18 +102,31 @@
       </label>
     </section>
 
-    <!-- 5 NOTES -->
+    <!-- 5 FREE DRINKS -->
+    <section class="card" aria-labelledby="h-free">
+      <h2 id="h-free"><span class="step">5</span> Freigetränke <small class="optional">optional</small></h2>
+      <p class="hint">Gratis ausgegeben, z. B. an Band oder Team. Zählt nicht zum Umsatz.</p>
+      <div id="free"></div>
+      <button type="button" class="btn-secondary" data-action="add-free">+ Freigetränk</button>
+    </section>
+
+    <!-- 6 NOTES -->
     <section class="card" aria-labelledby="h-notes">
-      <h2 id="h-notes"><span class="step">5</span> Notizen <small class="optional">optional</small></h2>
+      <h2 id="h-notes"><span class="step">6</span> Notizen <small class="optional">optional</small></h2>
       <label class="field">
         <span class="label">Was sollten die Bartutor*innen wissen?</span>
         <textarea rows="3" data-field="notes"></textarea>
       </label>
     </section>
 
-    <!-- 6 FINISH -->
+    <!-- 7 FINISH -->
     <section class="card finish" aria-labelledby="h-finish">
-      <h2 id="h-finish"><span class="step">6</span> Abschluss</h2>
+      <h2 id="h-finish"><span class="step">7</span> Abschluss</h2>
+      <label class="field">
+        <span class="label">Trinkgeld in der Kasse in € <small>(optional, zusätzlich zu dem aus Bestellungen)</small></span>
+        <input type="text" inputmode="decimal" data-field="tipsExtra" class="short" autocomplete="off">
+        <span class="field-error" data-error-for="tipsExtra"></span>
+      </label>
       <dl class="summary" id="summary"></dl>
       <div id="todo" class="todo" hidden>
         <p><strong>Noch offen:</strong></p>
@@ -124,6 +142,19 @@
     </section>
   </main>
 
-  <script src="app.js?v=6"></script>
+  <div class="order-bar" id="order-bar" hidden>
+    <div class="order-lines" id="order-lines"></div>
+    <div class="order-total"><span id="order-count"></span><strong id="order-sum"></strong></div>
+    <label class="order-paid"><span>Bezahlt inkl. Trinkgeld in € <small>(optional)</small></span>
+      <input type="text" inputmode="decimal" data-order-paid autocomplete="off"></label>
+    <p class="field-error" id="order-error"></p>
+    <div class="order-actions">
+      <button type="button" class="btn-primary" data-action="order-pay">Bezahlt</button>
+      <button type="button" data-action="order-free">Gratis</button>
+      <button type="button" data-action="order-clear">Verwerfen</button>
+    </div>
+  </div>
+
+  <script src="app.js?v=7"></script>
 </body>
 </html>

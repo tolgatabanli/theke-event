@@ -1,6 +1,6 @@
 'use strict';
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2; // v2: free drinks + tips
 const STATE_KEY = 'theke.event.v1';
 const MENU_CACHE_KEY = 'theke.menu.v1';
 
@@ -36,6 +36,11 @@ function defaultState() {
     counts: {},
     specials: [],
     specialsNote: '',
+    freeList: [],     // [{drink_id, count}] free drinks (band, team): no revenue
+    tipsExtra: '',    // tip typed in the Abschluss (euros, text)
+    tipsOrders: 0,    // tips collected through Kasse orders (cents)
+    order: {},        // open order in Kasse mode: {drink_id: n}
+    orderLog: [],     // booked orders, newest last: {items, total, tip} or {items, free: true}
     notes: '',
     exported_at: null,
   };
@@ -135,6 +140,8 @@ async function loadMenu() {
   }
   renderDrinks();
   renderSpecials();
+  renderFree();
+  renderOrderBar();
   update();
 }
 
@@ -175,42 +182,44 @@ function drinkGroups() {
   return groups;
 }
 
-// Which groups are folded away (per device, not part of the export).
+// Which category card is open (per device, not part of the export).
 const UI_KEY = 'theke.ui.v1';
-function closedGroups() {
-  try { return new Set(JSON.parse(localStorage.getItem(UI_KEY) || '{}').closed || []); } catch (e) { return new Set(); }
+let currentCat = loadCurrentCat();
+function loadCurrentCat() {
+  try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}').cat || ''; } catch (e) { return ''; }
 }
-function saveClosedGroups() {
-  if (searchQuery) return; // groups are opened by the search, not by the user
-  const closed = $$('#drinks details.cat-group:not([open])').map(el => el.dataset.cat);
-  try { localStorage.setItem(UI_KEY, JSON.stringify({ closed })); } catch (e) { /* ignore */ }
+function saveCurrentCat() {
+  try { localStorage.setItem(UI_KEY, JSON.stringify({ cat: currentCat })); } catch (e) { /* ignore */ }
 }
 
 function renderDrinks() {
   const groups = drinkGroups();
-  const closed = closedGroups();
+  if (currentCat && !groups.has(currentCat)) currentCat = '';
   let html = `<div class="drink-tools">
     <input type="search" class="drink-search" data-search placeholder="Getränk suchen …" aria-label="Getränk suchen"
       autocomplete="off" enterkeyhint="done" value="${esc(searchQuery)}">
-    <nav class="cat-nav" aria-label="Kategorien">`;
-  let g = 0;
+    <div class="cat-head" id="cat-head" hidden>
+      <button type="button" class="btn-back" data-action="close-cat">← Alle Kategorien</button>
+      <strong id="cat-title"></strong>
+    </div>
+  </div>
+  <div class="cat-cards" id="cat-cards">`;
   for (const cat of groups.keys()) {
-    html += `<button type="button" data-action="goto-cat" data-target="g-${g++}">${esc(cat)} <span class="cat-sold" data-cat-sold="${esc(cat)}"></span></button>`;
+    html += `<button type="button" class="cat-card" data-action="open-cat" data-cat="${esc(cat)}">
+      <span class="cat-name">${esc(cat)}</span><span class="cat-sold" data-cat-sold="${esc(cat)}"></span></button>`;
   }
-  html += '</nav></div><p class="hint" id="no-match" hidden>Kein Getränk gefunden.</p>';
+  html += '</div><p class="hint" id="no-match" hidden>Kein Getränk gefunden.</p><div id="drink-list">';
   let i = 0;
-  g = 0;
   for (const [cat, list] of groups) {
-    html += `<details class="cat-group" id="g-${g++}" data-cat="${esc(cat)}"${closed.has(cat) ? '' : ' open'}>
-      <summary><span class="cat-name">${esc(cat)}</span> <span class="cat-sold" data-cat-sold="${esc(cat)}"></span></summary>`;
     for (const d of list) {
       const id = `c-${i++}`;
       const n = toInt(state.counts[d.id]);
       html += `
-        <div class="drink" data-search-text="${esc(fold(d.name + ' ' + d.category))}">
+        <div class="drink" data-cat="${esc(cat)}" data-search-text="${esc(fold(d.name + ' ' + d.category))}" hidden>
           <label class="drink-label" for="${id}">
             ${nameHtml(d.name)}
             <span class="price" data-price-for="${esc(d.id)}">${euro.format(d.price)}</span>
+            <span class="drink-extra" data-extra-for="${esc(d.id)}"></span>
           </label>
           <div class="counter">
             <button type="button" class="btn-dec" data-action="dec" data-id="${esc(d.id)}" aria-label="${esc(d.name)}: eins weniger">−</button>
@@ -219,11 +228,10 @@ function renderDrinks() {
           </div>
         </div>`;
     }
-    html += '</details>';
   }
+  html += '</div>';
   $('#drinks').innerHTML = html;
-  for (const el of $$('#drinks details.cat-group')) el.addEventListener('toggle', saveClosedGroups);
-  if (searchQuery) applySearch();
+  showDrinks();
 }
 
 // Search: lower case, without accents/umlauts ("jager" finds "Jäger").
@@ -232,25 +240,20 @@ function fold(s) {
   return String(s).toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
-// Shows only matching drinks, opens their groups and hides empty ones.
-// Clearing the field restores the folded/unfolded groups as they were before.
-function applySearch() {
+// Without search: the category cards, or the drinks of the open card. With search: matches of all cards.
+function showDrinks() {
   const words = fold(searchQuery).split(/\s+/).filter(Boolean);
-  const closed = closedGroups();
+  const searching = words.length > 0;
   let any = false;
-  for (const group of $$('#drinks details.cat-group')) {
-    let hits = 0;
-    for (const row of group.querySelectorAll('.drink')) {
-      const hit = words.every(w => row.dataset.searchText.includes(w));
-      row.hidden = !hit;
-      if (hit) hits++;
-    }
-    group.hidden = hits === 0;
-    group.open = words.length ? true : !closed.has(group.dataset.cat);
-    if (hits) any = true;
+  for (const row of $$('#drink-list .drink')) {
+    const show = searching ? words.every(w => row.dataset.searchText.includes(w)) : row.dataset.cat === currentCat;
+    row.hidden = !show;
+    if (show) any = true;
   }
-  $('#no-match').hidden = any;
-  for (const b of $$('#drinks .cat-nav button')) b.hidden = document.getElementById(b.dataset.target).hidden;
+  $('#cat-cards').hidden = searching || !!currentCat;
+  $('#cat-head').hidden = searching || !currentCat;
+  $('#cat-title').textContent = currentCat;
+  $('#no-match').hidden = !searching || any;
 }
 
 // "Helles (Tegernseer)" -> bold "Helles" + small "Tegernseer" line; "/" may break the line.
@@ -277,8 +280,7 @@ function renderSpecials() {
   const box = $('#specials');
   if (!menu) { box.innerHTML = ''; return; }
   box.innerHTML = state.specials.map((s, i) => {
-    const opts = [...drinkGroups()].map(([cat, list]) => `<optgroup label="${esc(cat)}">` + list.map(d =>
-      `<option value="${esc(d.id)}"${d.id === s.drink_id ? ' selected' : ''}>${esc(d.name)} (normal ${euro.format(d.price)})</option>`).join('') + '</optgroup>').join('');
+    const opts = drinkOptions(s.drink_id, true);
     return `
       <div class="special">
         <div class="special-head">
@@ -298,6 +300,62 @@ function renderSpecials() {
       </div>`;
   }).join('');
   $('#specials-note-field').hidden = state.specials.length === 0 && !state.specialsNote;
+}
+
+function drinkOptions(selected, withPrice) {
+  return [...drinkGroups()].map(([cat, list]) => `<optgroup label="${esc(cat)}">` + list.map(d =>
+    `<option value="${esc(d.id)}"${d.id === selected ? ' selected' : ''}>${esc(d.name)}${withPrice ? ` (normal ${euro.format(d.price)})` : ''}</option>`).join('') + '</optgroup>').join('');
+}
+
+// Free drinks (band, team …): counted for stock, not for revenue.
+function renderFree() {
+  const box = $('#free');
+  if (!menu) { box.innerHTML = ''; return; }
+  box.innerHTML = state.freeList.map((f, i) => `
+    <div class="special">
+      <div class="special-head">
+        <span>Freigetränk ${i + 1}</span>
+        <button type="button" class="btn-remove" data-action="remove-free" data-index="${i}">Entfernen</button>
+      </div>
+      <label class="field">
+        <span class="label">Getränk</span>
+        <select data-free="${i}" data-key="drink_id"><option value="">– Getränk wählen –</option>${drinkOptions(f.drink_id, false)}</select>
+        <span class="field-error" data-error-for="free-${i}-drink"></span>
+      </label>
+      <div class="field">
+        <span class="label">Anzahl</span>
+        <div class="counter">
+          <button type="button" class="btn-dec" data-action="free-dec" data-index="${i}" aria-label="eins weniger">−</button>
+          <input type="number" inputmode="numeric" min="1" step="1" data-free="${i}" data-key="count" value="${toInt(f.count) || ''}" placeholder="0" aria-label="Anzahl Freigetränk ${i + 1}">
+          <button type="button" class="btn-inc" data-action="free-inc" data-index="${i}" aria-label="eins mehr">+</button>
+        </div>
+        <span class="field-error" data-error-for="free-${i}-count"></span>
+      </div>
+    </div>`).join('');
+}
+
+function freeCounts() {
+  const out = {};
+  for (const f of state.freeList) if (drinkById(f.drink_id)) out[f.drink_id] = (out[f.drink_id] || 0) + toInt(f.count);
+  return out;
+}
+
+function addFree(id, n) {
+  const row = state.freeList.find(f => f.drink_id === id);
+  if (row) row.count = toInt(row.count) + n;
+  else state.freeList.push({ drink_id: id, count: n });
+}
+
+function removeFree(id, n) {
+  const row = state.freeList.find(f => f.drink_id === id);
+  if (!row) return;
+  row.count = Math.max(0, toInt(row.count) - n);
+  if (!row.count) state.freeList.splice(state.freeList.indexOf(row), 1);
+}
+
+function tipsCents() {
+  const extra = parsePrice(state.tipsExtra);
+  return (state.tipsOrders || 0) + (typeof extra === 'number' && !Number.isNaN(extra) ? cents(extra) : 0);
 }
 
 /* ---------- validation + summary ---------- */
@@ -325,6 +383,13 @@ function validate() {
     if (p === null) errs.push({ key: `special-${i}-price`, msg: `Special ${i + 1}: Sonderpreis fehlt` });
     else if (Number.isNaN(p)) errs.push({ key: `special-${i}-price`, msg: `Special ${i + 1}: Preis wie 1,50 eingeben` });
   });
+  state.freeList.forEach((f, i) => {
+    if (!f.drink_id || !drinkById(f.drink_id)) errs.push({ key: `free-${i}-drink`, msg: `Freigetränk ${i + 1}: Getränk wählen` });
+    else if (state.freeList.findIndex(o => o.drink_id === f.drink_id) < i) errs.push({ key: `free-${i}-drink`, msg: `Freigetränk ${i + 1}: Getränk steht schon oben` });
+    if (toInt(f.count) < 1) errs.push({ key: `free-${i}-count`, msg: `Freigetränk ${i + 1}: Anzahl fehlt` });
+  });
+  if (Number.isNaN(parsePrice(state.tipsExtra))) errs.push({ key: 'tipsExtra', msg: 'Trinkgeld: Betrag wie 5,50 eingeben' });
+  if (orderCount()) errs.push({ key: 'order', msg: 'Offene Bestellung zuerst buchen oder verwerfen' });
   return errs;
 }
 
@@ -357,7 +422,8 @@ function totals() {
       c += k * cents(sp ?? d.price);
     }
   }
-  return { n, specialN, revenue: c / 100 };
+  const freeN = Object.values(freeCounts()).reduce((a, b) => a + b, 0);
+  return { n, specialN, freeN, revenue: c / 100, tips: tipsCents() / 100 };
 }
 
 function update() {
@@ -371,9 +437,14 @@ function update() {
   $('#summary').innerHTML = `
     <dt>Getränke verkauft</dt><dd>${t.n}</dd>
     ${t.specialN ? `<dt>davon Specials</dt><dd>${t.specialN}</dd>` : ''}
-    <dt>Erwarteter Umsatz</dt><dd>${euro.format(t.revenue)}</dd>`;
+    ${t.freeN ? `<dt>Freigetränke (gratis)</dt><dd>${t.freeN}</dd>` : ''}
+    <dt>Erwarteter Getränkeumsatz</dt><dd>${euro.format(t.revenue)}</dd>
+    <dt>Trinkgeld${state.tipsOrders ? ` <small>(davon ${euro.format(state.tipsOrders / 100)} aus Bestellungen)</small>` : ''}</dt><dd>${euro.format(t.tips)}</dd>
+    <dt class="kasse">In der Kasse sollte sein <small>(ohne Wechselgeld)</small></dt><dd class="kasse">${euro.format(t.revenue + t.tips)}</dd>`;
   updatePrices();
   updateGroupCounts();
+  updateExtras();
+  $('#order-tools').hidden = state.mode !== 'orders' || !state.orderLog.length;
 
   const todo = $('#todo');
   todo.hidden = errs.length === 0 || !menu;
@@ -402,6 +473,11 @@ function buildExport() {
       return row;
     });
 
+  const freeByDrink = freeCounts();
+  const free = menu.drinks
+    .filter(d => freeByDrink[d.id] > 0)
+    .map(d => ({ drink_id: d.id, name: d.name, price: d.price, count: freeByDrink[d.id] }));
+
   const items = state.specials.map(s => {
     const d = drinkById(s.drink_id);
     return { drink_id: d.id, name: d.name, normal_price: d.price, special_price: parsePrice(s.price) };
@@ -418,6 +494,8 @@ function buildExport() {
     workers: state.workers.map(w => w.trim()).filter(Boolean),
     sales_mode: state.mode,
     sales,
+    free,
+    tips: tipsCents() / 100,
     specials: { items, note: state.specialsNote.trim() },
     notes: state.notes.trim(),
   };
@@ -482,6 +560,103 @@ function canShareFiles() {
   } catch (e) { return false; }
 }
 
+/* ---------- Kasse mode: order by order ---------- */
+
+let orderPaid = '';   // "Bezahlt inkl. Trinkgeld" field of the open order (not saved)
+
+function unitCents(d) { return cents(specialPrice(d.id) ?? d.price); }
+function orderCount() { return Object.values(state.order || {}).reduce((a, b) => a + b, 0); }
+function orderTotal() {
+  let c = 0;
+  for (const [id, n] of Object.entries(state.order)) { const d = drinkById(id); if (d) c += n * unitCents(d); }
+  return c;
+}
+
+function renderOrderBar() {
+  const bar = $('#order-bar');
+  const n = orderCount();
+  bar.hidden = state.mode !== 'orders' || !n;
+  document.body.classList.toggle('has-order', !bar.hidden);
+  if (bar.hidden) return;
+  $('#order-lines').innerHTML = Object.entries(state.order).filter(([, k]) => k > 0).map(([id, k]) => {
+    const d = drinkById(id);
+    if (!d) return '';
+    return `<div class="order-line">
+      <button type="button" class="btn-dec" data-action="order-dec" data-id="${esc(id)}" aria-label="${esc(d.name)}: eins weniger">−</button>
+      <span class="order-name">${k}× ${esc(d.name)}</span><span>${euro.format(k * unitCents(d) / 100)}</span></div>`;
+  }).join('');
+  $('#order-count').textContent = `${n} Getränk${n === 1 ? '' : 'e'}`;
+  $('#order-sum').textContent = euro.format(orderTotal() / 100);
+  const paid = $('[data-order-paid]');
+  if (paid.value !== orderPaid) paid.value = orderPaid;
+}
+
+function orderError(msg) { $('#order-error').textContent = msg || ''; }
+
+function bookOrder(free) {
+  const items = Object.fromEntries(Object.entries(state.order).filter(([id, k]) => k > 0 && drinkById(id)));
+  const total = orderTotal();
+  let tip = 0;
+  if (!free) {
+    const p = parsePrice(orderPaid);
+    if (Number.isNaN(p)) { orderError('Betrag wie 12,50 eingeben'); return false; }
+    if (p !== null) {
+      if (cents(p) < total) { orderError(`Weniger als die Summe (${euro.format(total / 100)})`); return false; }
+      tip = cents(p) - total;
+    }
+  }
+  for (const [id, k] of Object.entries(items)) {
+    if (free) addFree(id, k);
+    else setCount(id, toInt(state.counts[id]) + k);
+  }
+  state.tipsOrders = (state.tipsOrders || 0) + tip;
+  state.orderLog.push(free ? { items, free: true } : { items, total, tip });
+  state.order = {};
+  orderPaid = '';
+  orderError('');
+  if (free) renderFree();
+  renderOrderBar();
+  return true;
+}
+
+function undoOrder() {
+  const last = state.orderLog.pop();
+  if (!last) return;
+  for (const [id, k] of Object.entries(last.items)) {
+    if (last.free) removeFree(id, k);
+    else setCount(id, toInt(state.counts[id]) - k);
+  }
+  if (last.free) renderFree();
+  state.tipsOrders = Math.max(0, (state.tipsOrders || 0) - (last.tip || 0));
+}
+
+// Two taps instead of confirm() (embedded browsers may block dialogs).
+function secondTap(btn, question) {
+  if (btn.dataset.armed === '1') {
+    delete btn.dataset.armed;
+    btn.textContent = btn.dataset.label;
+    return true;
+  }
+  btn.dataset.armed = '1';
+  btn.dataset.label = btn.textContent;
+  btn.textContent = question;
+  setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; } }, 4000);
+  return false;
+}
+
+// Small line under each drink: tonight's count in Kasse mode, free drinks.
+function updateExtras() {
+  const free = freeCounts();
+  for (const el of $$('[data-extra-for]')) {
+    const id = el.dataset.extraFor;
+    const parts = [];
+    if (state.mode === 'orders' && toInt(state.counts[id])) parts.push(`${toInt(state.counts[id])} verkauft`);
+    if (free[id]) parts.push(`+${free[id]} gratis`);
+    const text = parts.join(' · ');
+    if (el.textContent !== text) el.textContent = text;
+  }
+}
+
 /* ---------- events ---------- */
 
 function setCount(id, n) {
@@ -502,12 +677,24 @@ function onInput(e) {
   const t = e.target;
   if (t.dataset.search !== undefined) { // only filters the list, not part of the export
     searchQuery = t.value;
-    applySearch();
+    showDrinks();
+    return;
+  }
+  if (t.dataset.orderPaid !== undefined) { // open order only, saved when booked
+    orderPaid = t.value;
+    orderError('');
     return;
   }
   if (t.dataset.field) {
     if (t.type === 'radio' && !t.checked) return;
+    if (t.dataset.field === 'mode' && state.mode === 'orders' && t.value !== 'orders' && orderCount()) {
+      t.checked = false;
+      $('input[name=mode][value=orders]').checked = true;
+      orderError('Erst die offene Bestellung buchen oder verwerfen.');
+      return;
+    }
     state[t.dataset.field] = t.value;
+    if (t.dataset.field === 'mode') renderOrderBar();
     if (t.dataset.field === 'kind' || t.dataset.field === 'mode') applyVisibility();
   } else if (t.dataset.worker !== undefined) {
     state.workers[+t.dataset.worker] = t.value;
@@ -516,6 +703,9 @@ function onInput(e) {
   } else if (t.dataset.special !== undefined) {
     const s = state.specials[+t.dataset.special];
     s[t.dataset.key] = t.value;
+    renderOrderBar(); // a special changes the order total
+  } else if (t.dataset.free !== undefined) {
+    state.freeList[+t.dataset.free][t.dataset.key] = t.dataset.key === 'count' ? toInt(t.value) : t.value;
   } else {
     return;
   }
@@ -529,7 +719,58 @@ function onClick(e) {
   if (!btn) return;
   const a = btn.dataset.action;
   switch (a) {
-    case 'inc': setCount(btn.dataset.id, toInt(state.counts[btn.dataset.id]) + 1); if (navigator.vibrate) navigator.vibrate(15); break;
+    case 'inc':
+      if (state.mode === 'orders') {
+        state.order[btn.dataset.id] = (state.order[btn.dataset.id] || 0) + 1;
+        orderError('');
+        renderOrderBar();
+      } else {
+        setCount(btn.dataset.id, toInt(state.counts[btn.dataset.id]) + 1);
+      }
+      if (navigator.vibrate) navigator.vibrate(15);
+      break;
+    case 'order-dec': {
+      const id = btn.dataset.id;
+      state.order[id] = Math.max(0, (state.order[id] || 0) - 1);
+      if (!state.order[id]) delete state.order[id];
+      renderOrderBar();
+      break;
+    }
+    case 'order-pay':
+      if (!bookOrder(false)) return;
+      break;
+    case 'order-free':
+      if (!secondTap(btn, 'Wirklich gratis? Nochmal tippen')) return;
+      bookOrder(true);
+      break;
+    case 'order-clear':
+      if (!secondTap(btn, 'Verwerfen? Nochmal tippen')) return;
+      state.order = {};
+      orderPaid = '';
+      orderError('');
+      renderOrderBar();
+      break;
+    case 'order-undo':
+      if (!secondTap(btn, 'Letzte Bestellung zurücknehmen? Nochmal tippen')) return;
+      undoOrder();
+      break;
+    case 'add-free':
+      state.freeList.push({ drink_id: '', count: 1 });
+      renderFree();
+      break;
+    case 'remove-free':
+      state.freeList.splice(+btn.dataset.index, 1);
+      for (const k of [...touched]) if (k.startsWith('free-')) touched.delete(k);
+      renderFree();
+      break;
+    case 'free-inc':
+    case 'free-dec': {
+      const f = state.freeList[+btn.dataset.index];
+      f.count = Math.max(0, toInt(f.count) + (a === 'free-inc' ? 1 : -1));
+      const input = $(`[data-free="${btn.dataset.index}"][data-key="count"]`);
+      if (input) input.value = f.count || '';
+      break;
+    }
     case 'dec': setCount(btn.dataset.id, toInt(state.counts[btn.dataset.id]) - 1); break;
     case 'add-worker':
       state.workers.push('');
@@ -549,12 +790,13 @@ function onClick(e) {
       for (const k of [...touched]) if (k.startsWith('special-')) touched.delete(k);
       renderSpecials();
       break;
-    case 'goto-cat': {
-      const group = document.getElementById(btn.dataset.target);
-      group.open = true;
-      group.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    case 'open-cat':
+    case 'close-cat':
+      currentCat = a === 'open-cat' ? btn.dataset.cat : '';
+      saveCurrentCat();
+      showDrinks();
+      $('#drinks').scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
-    }
     case 'download': download(); return;
     case 'share': share(); return;
     case 'reset': {
@@ -573,7 +815,9 @@ function onClick(e) {
       showAllErrors = false;
       saveState();
       renderStatic();
-      if (menu) { renderDrinks(); renderSpecials(); }
+      orderPaid = '';
+      if (menu) { renderDrinks(); renderSpecials(); renderFree(); }
+      renderOrderBar();
       update();
       window.scrollTo({ top: 0 });
       return;
@@ -591,6 +835,7 @@ function errorKey(el) {
   if (el.dataset.special !== undefined) {
     return `special-${el.dataset.special}-${el.dataset.key === 'drink_id' ? 'drink' : 'price'}`;
   }
+  if (el.dataset.free !== undefined) return `free-${el.dataset.free}-${el.dataset.key === 'drink_id' ? 'drink' : 'count'}`;
   return null;
 }
 
